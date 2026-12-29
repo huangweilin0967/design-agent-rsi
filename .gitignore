@@ -1,0 +1,18 @@
+# 依赖
+node_modules/
+# 构建产物
+web/dist/
+# 本地配置（含密码）
+.env.local
+.env.*.local
+*.local
+# 交付包（由 bundle 脚本重新生成）
+deploy/dist/
+*.zip
+# 运行时
+server/runtime/
+*.log
+.DS_Store
+Thumbs.db
+# 测试临时
+test-fixtures/*.tmp
