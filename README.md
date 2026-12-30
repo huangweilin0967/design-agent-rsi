@@ -25,8 +25,9 @@
 >
 > ### 快速导航
 >
+> - **要参与开发（改样式/交互、加页面、加接口、加字段）→ 先读 [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md)**，里面写清了能改什么、不能动什么、每类改动的标准步骤和验收方法
 > - 想了解**采集端**怎么用 → 看 `plugin/codex-knowledge-extractor/README.md`
-> - 想了解**知识库**怎么部署/开发 → 继续往下读本 README
+> - 想了解**知识库**怎么部署 → 继续往下读本 README
 > - 想了解**接口字段** → `docs/api-design.md`（本项目 API 契约）
 
 ```
