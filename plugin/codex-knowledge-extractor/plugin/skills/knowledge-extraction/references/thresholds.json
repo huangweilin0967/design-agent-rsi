@@ -1,0 +1,22 @@
+{
+  "$comment": "分流门槛快照。normal 由 04-开发对接/分流验收用例.csv 的 F12、F13 反推（3 人 4 任务 2 模块→继续观察；3 人 5 任务 2 模块→常规专家队列），F06 说明单项目可信记录可在项目内留存使用。规范正文未显式给出数值，使用前请与规范维护者确认；改动后只影响之后提取的建议记录。",
+  "schema_version": "1.0",
+  "normal": {
+    "designers": 3,
+    "tasks": 5,
+    "modules": 2,
+    "route_when_met": "常规专家队列",
+    "route_when_close": "继续观察",
+    "evidence": "F12, F13"
+  },
+  "single_project_exception": {
+    "designers": 1,
+    "tasks": 1,
+    "modules": 1,
+    "requires": "项目授权的设计师确认，且已核对规则、无冲突",
+    "scope": "仅在项目内可用，不推广到其他项目",
+    "evidence": "F06"
+  },
+  "observation_window_days": 30,
+  "window_evidence": "F15：统计截止日 2026-12-24 时 11-24 排除、11-25 纳入（30 天窗口，起点不含）"
+}

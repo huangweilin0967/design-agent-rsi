@@ -1,0 +1,20 @@
+{
+  "name": "codex-knowledge-extractor-local",
+  "interface": {
+    "displayName": "Knowledge extractor (local)"
+  },
+  "plugins": [
+    {
+      "name": "codex-knowledge-extractor",
+      "source": {
+        "source": "local",
+        "path": "./plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

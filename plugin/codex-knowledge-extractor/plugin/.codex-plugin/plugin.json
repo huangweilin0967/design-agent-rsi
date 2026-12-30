@@ -1,0 +1,14 @@
+{
+  "name": "codex-knowledge-extractor",
+  "version": "0.1.0",
+  "description": "Design knowledge extraction for Codex: collect local Codex conversations and turn them into articles, rules and change proposals (设计知识提取与评审 V2.0).",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Knowledge extractor",
+    "shortDescription": "Codex 对话 → 设计知识库",
+    "longDescription": "采集本机 Codex 会话，按《设计知识提取与评审 V2.0》分类提取知识，校验后合并到本地知识库。配套子代理定义在 agents/，需另行安装到 ~/.codex/agents/。"
+  },
+  "defaultPrompt": [
+    "用 knowledge_extractor 从最近的 Codex 对话里提取设计知识，存到 ./knowledge"
+  ]
+}

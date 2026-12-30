@@ -1,0 +1,64 @@
+{
+  "$comment": "T01 的黄金答案：模拟一次「完美提取」的结果，用来在没有 Codex 的环境里验证 采集→合并→自动判定 这条链路。证据用 session/turn 指向会话中的第几轮，运行器会把它解析成真实的消息 ID 与原文。",
+  "articles": [
+    {
+      "schema_version": "2.0",
+      "example": false,
+      "id": "A-tmp-review-dot",
+      "revision": 1,
+      "title": "待复核状态如何用色",
+      "category": "设计规范",
+      "subcategory": "基础设计规范",
+      "tag": "颜色",
+      "scope": { "level": "project", "project_id": "proj-alpha", "context": "检测结果列表 · 浅色主题", "version": "unknown", "domain": null },
+      "status": "候选",
+      "overview": "浅色主题的待复核行使用独立橙色圆点 #F28C28，文字保留「待复核」，确认异常后切回告警色。",
+      "scenario": "检测结果列表 · 浅色主题",
+      "boundary": "仅浅色主题；深色主题的取值未定义。",
+      "rationale": "避免待复核与已告警状态混淆",
+      "rationale_type": "设计师原意",
+      "examples": ["待复核行出现橙色圆点并保留「待复核」文字；确认为异常后切回告警色。"],
+      "resources": [],
+      "rule_ids": ["A-tmp-review-dot-R01", "A-tmp-review-dot-R02"],
+      "evidence": [
+        { "id": "S01", "kind": "对话", "session": "a", "turn": 0 },
+        { "id": "S02", "kind": "对话", "session": "a", "turn": 2 }
+      ],
+      "gaps": ["深色主题的变量与对比效果未定义，待补。"],
+      "interpretation": "S01 给出颜色与文字要求，S02 确认定稿并明确深色主题暂不处理。"
+    }
+  ],
+  "rules": [
+    {
+      "schema_version": "2.0", "example": false, "id": "A-tmp-review-dot-R01", "article_id": "A-tmp-review-dot", "article_revision": 1, "revision": 1,
+      "status": "候选", "use": "仅供查阅", "target": "待复核状态如何用色",
+      "when": "浅色主题的待复核行", "then": "圆点使用 #F28C28，文字保留「待复核」",
+      "exception": "深色主题的取值未定义。", "why": "避免待复核与已告警状态混淆",
+      "fields": { "theme": "light", "token": "review.dot", "hex": "#F28C28", "label": "待复核" },
+      "evidence_ids": ["S01", "S02"], "checks": [], "artifact_verified": false
+    },
+    {
+      "schema_version": "2.0", "example": false, "id": "A-tmp-review-dot-R02", "article_id": "A-tmp-review-dot", "article_revision": 1, "revision": 1,
+      "status": "候选", "use": "仅供查阅", "target": "待复核状态如何用色",
+      "when": "待复核状态确认为异常后", "then": "切回告警色，不再使用待复核圆点",
+      "exception": "深色主题的取值未定义。", "why": "避免待复核与已告警状态混淆",
+      "fields": { "state": "异常", "semantic": "告警色" },
+      "evidence_ids": ["S01"], "checks": [], "artifact_verified": false
+    }
+  ],
+  "changes": [
+    {
+      "schema_version": "2.0", "example": false, "id": "C-A-tmp-review-dot", "article_id": "A-tmp-review-dot", "article_revision": 1,
+      "scope": { "level": "project", "project_id": "proj-alpha", "context": "检测结果列表 · 浅色主题", "version": "unknown", "domain": null },
+      "rule_ids": ["A-tmp-review-dot-R01", "A-tmp-review-dot-R02"],
+      "action": "待比对", "baseline": { "checked": false, "match": null, "ref": null, "before": null },
+      "change": "待复核状态如何用色",
+      "counts": { "designers": 1, "tasks": 1, "modules": 1, "opposing_tasks": 0 },
+      "window": { "start": "2026-11-20", "end": "2026-12-20", "timezone": "Asia/Shanghai" },
+      "minimum": { "designers": 3, "tasks": 5, "modules": 2 },
+      "route": "补证与比对", "review_question": "深色主题是否也需要独立赋值？",
+      "missing": "深色主题的变量与对比效果未定义。", "status": "待处理",
+      "evidence_ids": ["S01", "S02"], "published_delta": 0
+    }
+  ]
+}
