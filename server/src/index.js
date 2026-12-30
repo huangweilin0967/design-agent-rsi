@@ -27,7 +27,14 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: { code: 'INTERNAL', message: String(err.message || err) } })
 })
 
-app.listen(config.port, config.host, () => {
-  console.log(`[ux-knowledge-server] listening on http://${config.host}:${config.port}`)
-  console.log(`[ux-knowledge-server] db: ${config.db.user}@${config.db.host}:${config.db.port}/${config.db.database}`)
+// 启动时自动建表（运维零手工）：建库(有权限时) → schema.sql → 增量补列 → 记迁移版本
+require('./db/migrate')().then(log => {
+  for (const l of log) console.log(`[ux-knowledge-server] migrate: ${l}`)
+  app.listen(config.port, config.host, () => {
+    console.log(`[ux-knowledge-server] listening on http://${config.host}:${config.port}`)
+    console.log(`[ux-knowledge-server] db: ${config.db.user}@${config.db.host}:${config.db.port}/${config.db.database}`)
+  })
+}).catch(e => {
+  console.error('[ux-knowledge-server] ✗ 启动失败：数据库迁移未通过（检查 DB_* 配置与账号 CREATE/ALTER 权限）:', e.message)
+  process.exit(1)
 })

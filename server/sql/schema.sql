@@ -11,9 +11,8 @@
 --   · 建议指向同版文章 + 受影响规则子集
 -- ============================================================
 
-CREATE DATABASE IF NOT EXISTS ux_knowledge
-  DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE ux_knowledge;
+-- 库名不写死在这里：由服务配置 DB_NAME 决定，启动迁移（src/db/migrate.js）用配置值建库并 USE。
+-- 若手工执行本文件，请先 CREATE DATABASE/USE 到目标库（utf8mb4）。
 
 -- ------------------------------------------------------------
 -- 1. 知识文章（一行 = 一个文章修订）
@@ -164,3 +163,16 @@ CREATE TABLE IF NOT EXISTS kb_import_log (
   PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='JSONL 导入批次';
+
+-- ------------------------------------------------------------
+-- 6. 迁移记录（启动时自动建表/补列用，版本可追溯）
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS kb_schema_migrations (
+  id           INT          NOT NULL AUTO_INCREMENT,
+  version      INT          NOT NULL,
+  note         VARCHAR(255) DEFAULT NULL,
+  applied_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_version (version)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='schema 迁移版本（服务启动自动写入）';

@@ -15,6 +15,9 @@ ux-knowledge/
 
 - **后端**：`deploy/dist/docker-ux-knowledge-server.zip`（intranet-deploy **2.0** 单段零 tar 包）。拷进内网解压出 `docker/deploy/`：
   `sh ./intranet-load-build.sh && sh ./intranet-start.sh`（Linux）；内网 Windows 无 docker 时 `node run.js` 远程部署（填 `REMOTE_*`）
+- **建表全自动，运维零手工**：服务启动时自动执行 `sql/schema.sql`（全部 `IF NOT EXISTS`，幂等）+ 增量补列/补索引，并写 `kb_schema_migrations` 版本记录。
+  连续重启安全；迁移不过则拒绝启动并明确报错。`DB_USER` 需对目标库有 CREATE/ALTER/INDEX 权限；
+  若账号无建库权限，由 DBA 预建库 `ux_knowledge`（utf8mb4）即可，建表仍自动。
 - **前端**：`cd web && npm run build` → `dist/` 纯静态文件，托管在 **`/designAssets/ux-knowledge/`** 子路径下（`.env.production` 的 `VITE_BASE`），
   index.html 引用为 `/designAssets/ux-knowledge/assets/xxx.js`。**hash 路由**（`#/articles/…`）→ 任意子路径、深链接刷新都不需要服务器 SPA 回退，
   纯静态托管即可；改托管路径只需改 `VITE_BASE` 重新构建

@@ -3,7 +3,7 @@
 const mysql = require('mysql2/promise')
 const config = require('../config')
 
-const pool = mysql.createPool(config.db)
+const pool = mysql.createPool({ ...config.db, multipleStatements: true })   // 启动迁移执行多语句 schema.sql
 
 /** 执行查询，返回 [rows] */
 async function q(sql, params = []) {
