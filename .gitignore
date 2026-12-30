@@ -1,14 +1,16 @@
 # 依赖
 node_modules/
-# 构建产物
+# 构建产物（前端 dist 由 npm run build 生成；交付包放 deploy/dist/ 进仓库供内网下载）
 web/dist/
 # 本地配置（含密码）
 .env.local
 .env.*.local
 *.local
-# 交付包（由 bundle 脚本重新生成）
-deploy/dist/
+# 交付包：只跟踪 deploy/dist/*.zip（内网部署用），忽略 dist/docker/ 解压目录与别处的 zip
+deploy/dist/*
+!deploy/dist/*.zip
 *.zip
+!deploy/dist/*.zip
 # 运行时
 server/runtime/
 *.log
