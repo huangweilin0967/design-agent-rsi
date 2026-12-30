@@ -2,8 +2,36 @@
 
 数据流：**AI 对话提取 JSONL → 导入接口（schema 校验 + 入库）→ MySQL 5.7 → REST API → Vue3 前端**。
 
+> ## 项目地图与协作边界（先读这里）
+>
+> 本仓库有**两个独立协作的项目**，由不同的人维护，**唯一的接口是三个 JSONL 文件**。请只改自己负责的目录。
+>
+> | 目录 | 是什么 | 谁维护 | 数据流角色 |
+> |---|---|---|---|
+> | **`plugin/`** | **上游采集端**：`codex-knowledge-extractor`，Codex 子代理，从设计对话里提取知识，产出 `articles / rules / changes.jsonl` | **上游采集团队**（协作方） | **生产者** — 产出数据 |
+> | `server/` | 知识库服务端：Express + MySQL 5.7，导入 JSONL、提供 REST API、AI 召回 | 本项目 | **消费者** — 接收数据 |
+> | `web/` | 知识库前端：Vue3，展示与检索 | 本项目 | 消费者 |
+> | `deploy/`、`docs/`、`start.sh` | 出包脚本、接口契约、本地启动 | 本项目 | — |
+>
+> **两者关系**：`plugin/` 产出的三个 JSONL（符合 `schema.json` 规范）通过本项目的「导入知识」页或 `POST /api/v1/import` 入库。
+> **除此之外没有代码依赖**：`plugin/` 不调用本项目任何接口，本项目也不读取 `plugin/` 的任何文件。
+>
+> ### ⚠️ 协作约定
+>
+> - **`plugin/` 由上游采集团队维护，本项目不修改其任何文件。** 它有自己的 README、安装方式和测试。
+> - **采集团队请不要改动 `server/`、`web/`、`deploy/`、`docs/`、`start.sh`** — 这些是知识库服务端/前端及其部署脚本，有独立的验收测试（`server/scripts/test-*.js`）。
+> - 如果提取产物的**格式需要变更**（增删字段），请先提出，由本项目同步更新 `server/schema/schema.json` 校验与数据表，再在 `plugin/` 侧修改。
+> - 接口规范文档：`plugin/codex-knowledge-extractor/plugin/skills/knowledge-extraction/references/字段与迁移说明.md`、`schema.json`（上游提供，本项目遵循）。
+>
+> ### 快速导航
+>
+> - 想了解**采集端**怎么用 → 看 `plugin/codex-knowledge-extractor/README.md`
+> - 想了解**知识库**怎么部署/开发 → 继续往下读本 README
+> - 想了解**接口字段** → `docs/api-design.md`（本项目 API 契约）
+
 ```
 ux-knowledge/
+├── plugin/     上游采集端（Codex 子代理，产出 JSONL）← 上游采集团队维护，本项目勿动
 ├── server/     Express 服务端（MySQL 5.7，JSONL 导入 + 12 个 REST 接口）→ Docker 镜像独立部署
 ├── web/        Vue3 前端（components / router / axios 三模块）→ 纯静态产物独立部署
 ├── deploy/dist/ 后端内网离线交付包（单段模式，零 tar，含 intranet-load-build.sh / intranet-start.sh）
