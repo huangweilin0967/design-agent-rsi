@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录</title>
+  <link rel="stylesheet" href="./login.css">
+  <script type="module" src="./form.js"></script>
+</head>
+<body>
+  <main>
+    <h1>登录</h1>
+    <form inert>
+      <label>工号<input name="employeeId" required maxlength="80" autocomplete="username"></label>
+      <label>名称<input name="name" required maxlength="120" autocomplete="name"></label>
+      <p role="status" hidden></p>
+      <div>
+        <button type="button" id="cancel">取消</button>
+        <button type="submit">登录</button>
+      </div>
+    </form>
+  </main>
+</body>
+</html>

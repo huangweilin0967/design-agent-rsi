@@ -1,0 +1,9 @@
+{
+  "name": "intranet-deploy-standard",
+  "version": "2.0.0",
+  "private": true,
+  "description": "intranet-deploy skill 的 deploy 标准件运行依赖（仅 run.js 远程模式需要；随包原样拷贝，内网零安装）",
+  "dependencies": {
+    "ssh2": "^1.11.0"
+  }
+}

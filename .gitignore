@@ -1,8 +1,9 @@
 # 依赖
 node_modules/
-# intranet-deploy skill：本地使用，不入库（其 ssh2 包自带测试假私钥，GitHub push protection 会拦）
-# 新环境需要出包时，把 skill 目录放到 tools/intranet-deploy/ 即可；deploy/dist/*.zip 里已含标准件
-tools/intranet-deploy/
+# intranet-deploy skill 随仓库（tools/intranet-deploy/），出包不依赖外部路径。
+# 注意：其 ssh2 包的 test/fixtures 自带测试假私钥，GitHub push protection 需逐个放行后才能推送。
+# 其 node_modules 是 skill 标准件的一部分（硬约束 13 整目录原样），是 node_modules/ 全局忽略的唯一例外。
+!tools/intranet-deploy/deploy/node_modules/
 # 构建产物（前端 dist 由 npm run build 生成；交付包放 deploy/dist/ 进仓库供内网下载）
 web/dist/
 # 本地配置（含密码）
