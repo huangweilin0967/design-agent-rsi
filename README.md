@@ -46,8 +46,8 @@ cd deploy && ./build.sh --all        # 后端 docker 包 + 前端静态包 → d
 ./build.sh --backend             # 只出后端包
 ./build.sh --web                 # 只 build 前端并打 zip
 ```
-skill（intranet-deploy 2.0）放在 `tools/intranet-deploy/` 使用，**不入库**（其 ssh2 包自带测试假私钥，会被 GitHub push protection 拦）。
-新环境出包前把 skill 整目录放到该位置，或 `SKILL_DIR=/path/to/skill ./build.sh`。
+skill（intranet-deploy 2.0）随仓库放在 `tools/intranet-deploy/`，clone 后直接出包，不依赖外部路径。
+（其 `ssh2` 包的 `test/fixtures` 自带**测试用假私钥**，GitHub push protection 已逐个放行；`deploy/` 标准件须与 skill 原版字节一致，请勿改动。）
 交付包 `deploy/dist/*.zip` 里已含标准件，内网部署不依赖 skill。
 
 ## 部署模型（前后端分开部署 · 同域名 · 带路径前缀）

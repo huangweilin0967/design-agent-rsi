@@ -2,9 +2,7 @@
 # ============================================================
 # 出内网交付包（引用项目内的 intranet-deploy skill）
 #
-# 前置：skill 目录需存在于 tools/intranet-deploy/（不入库——其 ssh2 包自带测试假私钥，GitHub push
-# protection 会拦；新环境把 skill 整目录放到该位置即可）。
-# 可用 SKILL_DIR 环境变量覆盖路径：SKILL_DIR=/path/to/intranet-deploy ./build.sh
+# skill 随仓库放在 tools/intranet-deploy/，clone 后直接可用；可用 SKILL_DIR 环境变量覆盖路径。
 #
 #   ./deploy/build.sh            出后端 docker 包
 #   ./deploy/build.sh --all      后端包 + 前端静态包（推荐，顺序已处理好）
