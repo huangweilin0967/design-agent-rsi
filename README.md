@@ -11,6 +11,17 @@ ux-knowledge/
 └── start.sh    本地一键启动（MySQL 容器 → 服务端 → 前端）
 ```
 
+## 出包
+
+```sh
+cd deploy && ./build.sh --all        # 后端 docker 包 + 前端静态包 → deploy/dist/*.zip
+./build.sh --backend             # 只出后端包
+./build.sh --web                 # 只 build 前端并打 zip
+```
+skill（intranet-deploy 2.0）放在 `tools/intranet-deploy/` 使用，**不入库**（其 ssh2 包自带测试假私钥，会被 GitHub push protection 拦）。
+新环境出包前把 skill 整目录放到该位置，或 `SKILL_DIR=/path/to/skill ./build.sh`。
+交付包 `deploy/dist/*.zip` 里已含标准件，内网部署不依赖 skill。
+
 ## 部署模型（前后端分开部署 · 同域名 · 带路径前缀）
 
 - **后端**：`deploy/dist/docker-ux-knowledge-server.zip`（intranet-deploy **2.0** 单段零 tar 包）。拷进内网解压出 `docker/deploy/`：
