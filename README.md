@@ -8,10 +8,20 @@
 >
 > | 目录 | 是什么 | 谁维护 | 数据流角色 |
 > |---|---|---|---|
-> | **`plugin/`** | **上游采集端**：`codex-knowledge-extractor`，Codex 子代理，从设计对话里提取知识，产出 `articles / rules / changes.jsonl` | **上游采集团队**（协作方） | **生产者** — 产出数据 |
+> | **`plugin/`** | **上游采集端**：从各平台的设计对话里提取知识，产出 `articles / rules / changes.jsonl`。按平台分三个子项目（见下表） | **上游采集团队**（协作方） | **生产者** — 产出数据 |
 > | `server/` | 知识库服务端：Express + MySQL 5.7，导入 JSONL、提供 REST API、AI 召回 | 本项目 | **消费者** — 接收数据 |
 > | `web/` | 知识库前端：Vue3，展示与检索 | 本项目 | 消费者 |
 > | `deploy/`、`docs/`、`start.sh` | 出包脚本、接口契约、本地启动 | 本项目 | — |
+>
+> **`plugin/` 的三个子项目**（同一套提取规范，按运行平台区分）：
+>
+> | 子项目 | 运行平台 | 形态 |
+> |---|---|---|
+> | `dsh-knowledge-extractor` | **DeepSeek Harness** | DSH bundle（Agent preset + 委派工具） |
+> | `opencode-knowledge-extractor` | **OpenCode** | OpenCode v2 插件（子代理 + 技能） |
+> | `codex-knowledge-extractor` | **Codex** | Codex 自定义子代理 + 技能 |
+>
+> 三者产出的数据格式**完全相同**，知识库不区分来源平台。
 >
 > **两者关系**：`plugin/` 产出的三个 JSONL（符合 `schema.json` 规范）通过本项目的「导入知识」页或 `POST /api/v1/import` 入库。
 > **除此之外没有代码依赖**：`plugin/` 不调用本项目任何接口，本项目也不读取 `plugin/` 的任何文件。
@@ -26,13 +36,13 @@
 > ### 快速导航
 >
 > - **要参与开发（改样式/交互、加页面、加接口、加字段）→ 先读 [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md)**，里面写清了能改什么、不能动什么、每类改动的标准步骤和验收方法
-> - 想了解**采集端**怎么用 → 看 `plugin/codex-knowledge-extractor/README.md`
+> - 想了解**采集端**怎么用 → 看对应平台的子项目 README：`plugin/dsh-knowledge-extractor/`、`plugin/opencode-knowledge-extractor/`、`plugin/codex-knowledge-extractor/`
 > - 想了解**知识库**怎么部署 → 继续往下读本 README
 > - 想了解**接口字段** → `docs/api-design.md`（本项目 API 契约）
 
 ```
 ux-knowledge/
-├── plugin/     上游采集端（Codex 子代理，产出 JSONL）← 上游采集团队维护，本项目勿动
+├── plugin/     上游采集端（DeepSeek Harness / OpenCode / Codex 三平台，产出 JSONL）← 上游采集团队维护，本项目勿动
 ├── server/     Express 服务端（MySQL 5.7，JSONL 导入 + 12 个 REST 接口）→ Docker 镜像独立部署
 ├── web/        Vue3 前端（components / router / axios 三模块）→ 纯静态产物独立部署
 ├── deploy/dist/ 后端内网离线交付包（单段模式，零 tar，含 intranet-load-build.sh / intranet-start.sh）
