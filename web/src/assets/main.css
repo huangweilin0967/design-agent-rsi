@@ -31,3 +31,9 @@
 .report-block { border-top: 1px solid var(--l); padding-top: 12px; margin-top: 12px; }
 .report-block summary { cursor: pointer; color: var(--b); font-size: 13px; margin-bottom: 8px; }
 .err-line { color: #b54143; font-size: 13px; margin: 4px 0; line-height: 1.6; }
+
+/* 弹窗打开时不锁 body 滚动。原版 body:has(dialog[open]){overflow:hidden} 会让 sticky 的目录树
+   在滚动容器切换时重新吸附而产生位移（抽屉 ~14px、居中弹窗 ~36px）。
+   本项目的弹窗均用 showModal()：fixed 定位 + ::backdrop 全屏遮罩，背景本就不可交互，不需要锁滚动。 */
+body:has(dialog[open]) { overflow: visible; }
+body:has(dialog[open]) main { overflow: visible; }
