@@ -13,6 +13,11 @@ router.get('/', async (req, res, next) => {
   } catch (e) { next(e) }
 })
 
+/** 用例总览（质量评估页）。注意：必须注册在 /:id 之前 */
+router.get('/checks/overview', async (req, res, next) => {
+  try { res.json(await svc.checksOverview()) } catch (e) { next(e) }
+})
+
 router.get('/:id', async (req, res, next) => {
   try {
     const r = await svc.getRule(req.params.id, req.query.revision ? Number(req.query.revision) : undefined)

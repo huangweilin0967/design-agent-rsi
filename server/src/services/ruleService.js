@@ -112,4 +112,27 @@ async function appendCheckRun(ruleId, checkId, payload, revision) {
   return { check: updatedCheck, executed_at: now }
 }
 
-module.exports = { listRules, getRule, getChecksWithRuns, appendCheckRun }
+/**
+ * 全部规则的用例总览（质量评估页）：每条规则最新修订的 checks 当前态 + 执行次数。
+ * 一次查询在 Node 侧聚合，避免前端对每条规则各发一次请求。
+ */
+async function checksOverview() {
+  const rows = await q(`SELECT r.id, r.target, r.article_id, r.status, r.use_type, r.checks_json
+     FROM kb_rule r JOIN (SELECT id, MAX(revision) AS rv FROM kb_rule GROUP BY id) m ON r.id = m.id AND r.revision = m.rv
+     ORDER BY r.id`)
+  const runs = await q('SELECT rule_id, rule_revision, check_id, COUNT(*) n FROM kb_check_run GROUP BY rule_id, rule_revision, check_id')
+  const runMap = new Map(runs.map(x => [`${x.rule_id}@${x.rule_revision}/${x.check_id}`, x.n]))
+  const out = []
+  for (const r of rows) {
+    const checks = parseJson(r.checks_json) || []
+    for (const c of checks) out.push({
+      rule_id: r.id, rule_target: r.target, article_id: r.article_id, rule_status: r.status, rule_use: r.use_type,
+      check_id: c.id, precondition: c.precondition, action: c.action, expected: c.expected, method: c.method,
+      result: c.result || '未执行', runs: runMap.get(`${r.id}@${rows.find(x => x.id === r.id)?.revision}/${c.id}`) || 0
+    })
+  }
+  const byResult = out.reduce((m, c) => (m[c.result] = (m[c.result] || 0) + 1, m), {})
+  return { total: out.length, by_result: byResult, rules_with_checks: new Set(out.map(c => c.rule_id)).size, items: out }
+}
+
+module.exports = { listRules, getRule, getChecksWithRuns, appendCheckRun, checksOverview }

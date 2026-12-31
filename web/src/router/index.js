@@ -16,9 +16,9 @@ const routes = [
   { path: '/changes/:id', name: 'change-detail', component: () => import('../views/ChangeDetailView.vue'), meta: { title: '建议详情' }, props: true },
   { path: '/import', name: 'import', component: () => import('../views/ImportView.vue'), meta: { title: '导入知识' } },
   { path: '/mine', name: 'mine', component: () => import('../views/MineView.vue'), meta: { title: '我的贡献' } },
-  // 专家身份才显示的 tab（顶栏按角色过滤）；页面内容后续按原版实现，先用占位视图保证可进入
-  { path: '/ops', name: 'ops', component: () => import('../views/PlaceholderView.vue'), meta: { title: '知识运营' } },
-  { path: '/quality', name: 'quality', component: () => import('../views/PlaceholderView.vue'), meta: { title: '质量评估' } },
+  // 专家身份才显示的 tab（顶栏按角色过滤）
+  { path: '/ops', name: 'ops', component: () => import('../views/OpsView.vue'), meta: { title: '知识运营' } },
+  { path: '/quality', name: 'quality', component: () => import('../views/QualityView.vue'), meta: { title: '质量评估' } },
   { path: '/:pathMatch(.*)*', redirect: '/articles' }
 ]
 

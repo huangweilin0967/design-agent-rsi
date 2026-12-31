@@ -7,6 +7,9 @@ export const listRules = params => request.get('/rules', { params })
 export const getRule = (id, revision) =>
   request.get(`/rules/${encodeURIComponent(id)}`, { params: revision ? { revision } : {} })
 
+/** 全部规则的用例总览（质量评估页，一次请求） */
+export const getChecksOverview = () => request.get('/rules/checks/overview')
+
 /** 规则用例 + 执行历史 */
 export const getRuleChecks = (id, revision) =>
   request.get(`/rules/${encodeURIComponent(id)}/checks`, { params: revision ? { revision } : {} })

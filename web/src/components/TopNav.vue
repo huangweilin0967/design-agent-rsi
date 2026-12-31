@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import Icon from './Icon.vue'
 import { role, isReviewer, ROLES_LIST, setRole, toggleRole } from '../stores/role'
 
@@ -11,6 +11,7 @@ import { role, isReviewer, ROLES_LIST, setRole, toggleRole } from '../stores/rol
  * - 右上角头像下拉（原版 roleMenu）：切换身份 设计师 / 专家
  */
 const route = useRoute()
+const router = useRouter()
 
 /** 顺序即原版 menu8 的顺序；reviewerOnly 的 tab 只在专家身份显示 */
 const menu = [
@@ -34,7 +35,12 @@ onBeforeUnmount(() => { document.removeEventListener('mousedown', onOutside); do
 /** 原版头像字母：设计师 UX，专家 EX */
 const avatarText = computed(() => (isReviewer.value ? 'EX' : 'UX'))
 const ROLE_ICONS = ['pen-line', 'shield-check']   // 原版 rIcons
-const pick = i => { setRole(i); menuOpen.value = false }
+/** 切换身份：切到「专家」时默认进入知识运营（原版专家工作台首页）；切回设计师不动当前页 */
+const pick = i => {
+  const changed = setRole(i)
+  menuOpen.value = false
+  if (changed && i === 1) router.push('/ops')
+}
 </script>
 
 <template>
