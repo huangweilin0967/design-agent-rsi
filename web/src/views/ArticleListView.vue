@@ -75,6 +75,19 @@ const onTreeSelect = ({ category, subcategory }) => {
   f.category = category; f.subcategory = subcategory; page.value = 1; syncAndLoad()
 }
 const dateOf = iso => String(iso || '').slice(0, 10)
+
+/** 筛选选项（业务领域/资料来源/维护团队）+ 分类（顶部 tab 计数、更多筛选下拉、图标配色） */
+async function loadFacets() {
+  try {
+    const [fc, t] = await Promise.all([getFacets(), getTaxonomy()])
+    facets.value = fc
+    cats.value = t.categories
+  } catch {}
+}
+
+// 首次进入：读 URL 筛选 → 拉筛选选项 → 加载列表；翻页时重新加载
+onMounted(() => { initFromQuery(); loadFacets(); load() })
+watch(page, syncAndLoad)
 const open = a => router.push(`/articles/${a.id}`)
 /** typeicon 配色分组（原版 group1~4）：按目录树顺序，其余归第 4 组 */
 const catIndex = cat => { const i = cats.value.findIndex(c => c.name === cat); return i >= 0 && i < 4 ? i + 1 : 4 }

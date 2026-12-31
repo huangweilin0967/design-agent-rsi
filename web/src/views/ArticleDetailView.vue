@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { getArticle, getArticleRules, listRelated } from '../api/articles'
 import StatusBadge from '../components/StatusBadge.vue'
 import Icon from '../components/Icon.vue'
@@ -10,6 +10,7 @@ import EmptyState from '../components/EmptyState.vue'
 
 const props = defineProps({ id: String })
 const route = useRoute()
+const router = useRouter()
 const article = ref(null)
 const rules = ref([])
 const related = ref([])
