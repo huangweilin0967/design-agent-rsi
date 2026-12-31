@@ -47,8 +47,10 @@ async function load() {
   try {
     const d = await api.getCategoryTree()
     tree.value = d.tree
-    // 详情页：默认展开当前文章所属分类
-    if (props.articleCategory) { const c = tree.value.find(x => x.name === props.articleCategory); if (c) opened.value.add(c.id) }
+    // 默认展开（原版：expand81 无记录时按当前选中展开）：当前文章所属分类 > 当前筛选选中分类。
+    // 只在首次加载时写入 opened，之后展开/收起完全由用户操作决定
+    const want = props.articleCategory || props.selectedCategory
+    if (want && !opened.value.size) { const c = tree.value.find(x => x.name === want); if (c) opened.value = new Set([...opened.value, c.id]) }
   } catch (e) { error.value = e.message }
   finally { loading.value = false }
 }
@@ -57,11 +59,25 @@ onBeforeUnmount(() => clearTimeout(toastTimer))
 defineExpose({ reload: load })
 
 const isOpen = c => opened.value.has(c.id)
-const toggle = c => { const s = new Set(opened.value); s.has(c.id) ? s.delete(c.id) : s.add(c.id); opened.value = s }
-/** 浏览态默认展开当前选中的一级（原版 expand81 ?? (cat===i+1)） */
-const expanded = c => managing.value ? isOpen(c) : (isOpen(c) || (props.selectedCategory === c.name && !managing.value) || (props.articleCategory === c.name))
+const toggle = c => {
+  const s = new Set(opened.value); s.has(c.id) ? s.delete(c.id) : s.add(c.id); opened.value = s
+  const t = new Set(touched.value); t.add(c.id); touched.value = t
+}
+/**
+ * 展开态独立于选中态（原版 expand81.get(i) ?? (cat===i+1)）：
+ * 用户点过就按点过的来（可展开也可收起）；没点过时才默认展开「当前选中的 / 当前文章所属的」一级。
+ * 管理态只看 opened。
+ */
+const touched = ref(new Set())        // 用户手动展开/收起过的一级
+/** 管理态看 opened；浏览态完全由 opened 决定（默认展开已在数据加载时写入 opened） */
+const expanded = c => isOpen(c)
 
-const pickCat = c => { opened.value = new Set([...opened.value, c.id]); emit('select', { category: c.name, subcategory: '' }) }
+/** 点一级名称：选中并展开（原版点分支后该组展开）；之后可用折叠按钮收起 */
+const pickCat = c => {
+  const s = new Set(opened.value); s.add(c.id); opened.value = s
+  const t = new Set(touched.value); t.add(c.id); touched.value = t
+  emit('select', { category: c.name, subcategory: '' })
+}
 const pickAll = () => emit('select', { category: '', subcategory: '' })
 const pickSub = (c, s) => emit('select', { category: c.name, subcategory: s.name })
 const goStars = () => router.push({ path: '/articles', query: { tab: 1 } })
