@@ -13,6 +13,7 @@
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import Icon from './Icon.vue'
+import Dialog from './Dialog.vue'
 import { isReviewer } from '../stores/role'
 import * as api from '../api/category'
 
@@ -261,17 +262,21 @@ const helpOpen = ref(false)
       <button v-if="isReviewer" class="branch8" @click="startAdd('cat'); managing = true"><Icon name="plus" :size="17" /><span class="sp">新增领域</span></button>
     </template>
 
-    <!-- 分类说明弹窗 -->
-    <Teleport to="body">
-      <dialog v-if="helpOpen" class="pop" style="width:480px" open @click.self="helpOpen = false">
-        <div class="dialoghead space"><h2>分类说明</h2><button class="tool" aria-label="关闭" @click="helpOpen = false"><Icon name="x" :size="16" /></button></div>
-        <div class="dialogbody stack">
-          <p class="ktext">知识目录沿用 V8 分类体系：一级为知识大类，二级为细分类型。目录由知识库统一维护（专家可在「管理」中新增、重命名、排序）。</p>
-          <p class="ktext">每个分类后的数字是该分类下的文章数。文章的分类与二级来自导入数据中的 <code>category</code> / <code>subcategory</code> 字段。</p>
-          <p class="ktext">重命名或删除二级分类时，会同步更新该分类下文章的归类；仍有关联知识的二级分类不能删除。</p>
+    <!-- 分类说明（原版 classGuide：右侧抽屉，按一级分段：说明 + 二级 chips） -->
+    <Dialog :open="helpOpen" title="知识分类说明" mode="drawer" @close="helpOpen = false">
+      <div class="notice">按内容归类，按范围应用。完整文档下的规则可以单独引用和修订。</div>
+      <section v-for="c in tree" :key="c.id" class="guide">
+        <div class="space"><h3>{{ c.name }}</h3><button class="link" @click="helpOpen = false; pickCat(c)">浏览<Icon name="arrow-right" :size="14" /></button></div>
+        <p class="mut">{{ c.count }} 篇知识 · {{ c.subcategories.length }} 个二级分类</p>
+        <div class="row wrap chips">
+          <button v-for="s in c.subcategories" :key="s.id" class="chip" @click="helpOpen = false; pickSub(c, s)">{{ s.name }}</button>
         </div>
-      </dialog>
-    </Teleport>
+      </section>
+      <div class="soft stack tight">
+        <b>关于分类</b>
+        <p class="mut">目录由知识库统一维护；专家可在「管理」中新增、重命名、排序。重命名或删除二级分类会同步更新该分类下文章的归类；仍有关联知识的二级分类不能删除。</p>
+      </div>
+    </Dialog>
 
     <!-- 操作反馈 toast -->
     <Teleport to="body">
@@ -300,9 +305,21 @@ const helpOpen = ref(false)
 .treeDelete { color: #35435a }
 .treeDelete .row { margin-top: 6px; gap: 10px }
 .treeDelete .link { color: var(--b); background: none; border: 0; padding: 0; font-size: 13px; cursor: pointer }
-.dirTitle8.treeTitle.managing { padding-bottom: 6px }
+/* 原版 .dirTitle8.treeTitle：flex、宽 100%、标题左 / 操作右（span margin-left:auto） */
+.dirTitle8.treeTitle { display: flex; align-items: center; width: 100%; padding: 0 6px 12px; gap: 8px }
 .dirTitle8.treeTitle b { font-size: 16px; font-weight: 600 }
-.dirTitle8.treeTitle .row { gap: 6px }
+.dirTitle8.treeTitle > span { margin-left: auto; gap: 4px }
+.dirTitle8.treeTitle .link { font-size: 13px; font-weight: 500; color: var(--b); background: none; border: 0; padding: 2px 4px; cursor: pointer; border-radius: 6px }
+.dirTitle8.treeTitle .link:hover { background: #f1f5fb }
+.dirTitle8.treeTitle .tool { width: 26px; height: 26px; color: #697d99; border: 0; background: none; display: grid; place-items: center; border-radius: 7px; cursor: pointer }
+.dirTitle8.treeTitle .tool:hover { background: #f1f5fb; color: var(--b) }
+/* 抽屉内分段（原版 guide61） */
+.guide { padding-bottom: 14px; border-bottom: 1px solid var(--l); display: grid; gap: 6px }
+.guide h3 { font-size: 15px }
+.guide .link { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; color: var(--b); background: none; border: 0; padding: 0; cursor: pointer }
+.chips { gap: 6px }
+.chip { font-size: 12px; font-weight: 400; color: #1356bc; background: #f0f6ff; border: 0; border-radius: 6px; padding: 5px 10px; cursor: pointer; display: inline-flex; align-items: center }
+.chip:hover { background: #deedff }
 .leaf8 small { margin-left: 6px; color: var(--mut) }
 .picked81 > .branchHead81 .branch8 { color: var(--ink) }
 </style>
