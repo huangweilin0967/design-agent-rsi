@@ -11,8 +11,15 @@ const props = defineProps({
 })
 const emit = defineEmits(['close'])
 const el = ref(null)
-// 用 showModal() 打开：才能得到 ::backdrop（点遮罩关闭）与原生 Esc（cancel 事件）
-watch(() => props.open, async v => { await nextTick(); if (v && el.value && !el.value.open) el.value.showModal() }, { immediate: true })
+// 用 showModal() 打开：才能得到 ::backdrop（点遮罩关闭）与原生 Esc（cancel 事件）。
+// 关键：dialog 元素必须常驻（v-show 而非 v-if），关闭走 close()——若靠 v-if 直接卸载一个 showModal 的 dialog，
+// 浏览器仍视其为 open 状态，同一页面后续的 showModal() 会抛 InvalidStateError（表现为"第二个弹窗打不开"）。
+watch(() => props.open, async v => {
+  await nextTick()
+  if (!el.value) return
+  if (v) { if (!el.value.open) el.value.showModal() }
+  else if (el.value.open) el.value.close()
+}, { immediate: true })
 const onCancel = e => { e.preventDefault(); emit('close') }
 const onBackdrop = e => { if (e.target === el.value) emit('close') }   // 点在 dialog 自身（即 backdrop 区域）
 onBeforeUnmount(() => { if (el.value?.open) el.value.close() })
@@ -20,7 +27,7 @@ onBeforeUnmount(() => { if (el.value?.open) el.value.close() })
 
 <template>
   <Teleport to="body">
-    <dialog v-if="open" ref="el" class="pop" :class="mode" :style="mode !== 'drawer' ? { width: width + 'px' } : {}" @cancel="onCancel" @click="onBackdrop">
+    <dialog v-show="open" ref="el" class="pop" :class="mode" :style="mode !== 'drawer' ? { width: width + 'px' } : {}" @cancel="onCancel" @click="onBackdrop">
       <div class="dialoghead space"><h2>{{ title }}</h2>
         <button class="tool" aria-label="关闭" @click="emit('close')">
           <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>

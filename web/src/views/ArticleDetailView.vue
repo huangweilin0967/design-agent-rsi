@@ -66,8 +66,9 @@ const sections = computed(() => {
 })
 const jump = id => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 /** 本页目录滚动高亮（原版 .now8）：观察各模块，进入视口的那个标为当前 */
-/** 详情页顶部操作按钮行（引用知识/分享/场景验证/反馈/发起修订）：暂时隐藏 */
-const showActions = ref(false)
+/** 详情页顶部操作按钮行（引用知识/分享/场景验证/反馈/发起修订）：改 false 可隐藏 */
+const showActions = ref(true)
+const showSkills = ref(true)
 const nowSec = ref(sections.value[0]?.id || 's-scope')
 let observer = null
 function observeSections() {
@@ -145,7 +146,7 @@ onBeforeUnmount(() => observer?.disconnect())
         <h1>{{ article.title }}</h1>
         <div class="by8"><span>{{ article.owner_team }}</span><i></i><span class="mono">{{ article.id }}</span><i></i><StatusBadge :value="article.status" /></div>
 
-        <!-- 操作按钮（原版 docActions8）—— 暂时隐藏（v-show，保留 DOM 与交互，便于随时恢复） -->
+        <!-- 操作按钮（原版 docActions8） -->
         <div v-show="showActions" class="row wrap docActions8">
           <button class="action" @click="dlg = 'cite'">
             <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
@@ -249,7 +250,7 @@ onBeforeUnmount(() => observer?.disconnect())
         <strong>本页目录</strong>
         <button v-for="s in sections" :key="s.id" class="btn" :class="{ now8: nowSec === s.id }" @click="jump(s.id)">{{ s.title }}</button>
 
-        <template v-if="false">  <!-- 暂时隐藏：上游 V2 数据无 Skill 实体；有数据后接入 GET /api/v1/skills?article_id=… -->
+        <template v-if="showSkills">  <!-- 上游 V2 数据暂无 Skill 实体，当前显示「暂无关联」；有数据后接入 GET /api/v1/skills?article_id=… -->
         <hr><strong>关联 Skill</strong>
         <p class="mut">暂无关联</p>
         </template>

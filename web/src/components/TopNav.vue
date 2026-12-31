@@ -7,11 +7,11 @@ import { useRoute } from 'vue-router'
  */
 const route = useRoute()
 /** 原版导航只有 3 个 tab：首页 / 知识库 / 我的贡献 */
-/** 原版导航 3 个 tab；hidden 的用 v-show 隐藏（保留路由与 DOM，随时恢复） */
+/** 原版导航 3 个 tab（item 可加 hidden:true 用 v-show 隐藏，保留路由与 DOM） */
 const menu = [
-  { name: '首页', path: '/home', exact: true, hidden: true },
+  { name: '首页', path: '/home', exact: true },
   { name: '知识库', path: '/articles' },
-  { name: '我的贡献', path: '/mine', hidden: true }
+  { name: '我的贡献', path: '/mine' }
 ]
 const isActive = m =>
   m.exact ? route.path === '/' : route.path.startsWith(m.path)

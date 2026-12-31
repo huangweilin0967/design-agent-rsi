@@ -40,7 +40,7 @@ const totalCat = computed(() => cats.value.reduce((s, c) => s + c.count, 0))
 const tab = ref(0)
 
 /** 筛选：q 搜索 / cat 主分类 / sub 细分 / status 状态 / 来源(前端暂无字段) */
-/** 暂时隐藏项（v-show，保留 DOM 与逻辑，随时恢复）：我的收藏 / 维护团队列 */
+/** 暂时隐藏项（v-show，保留 DOM 与逻辑，随时恢复）：目前仅 维护团队列；我的收藏已恢复 */
 const HIDE = true
 const facets = ref({ domains: [], owner_teams: [], evidence_kinds: [] })
 /** 原版筛选条字段：搜索 / 业务领域 / 资料来源 / 排序 / 视图；更多筛选（分类/细分/状态） */
@@ -160,8 +160,8 @@ const catIndex = cat => { const i = TREE_ORDER.findIndex(t => t.name === cat); r
             </button>
           </template>
         </div>
-        <hr v-show="!HIDE">
-        <button v-show="!HIDE" class="branch8" :class="{ lit8: tab === 1 }" @click="tab = tab === 1 ? 0 : 1; submit()">
+        <hr>
+        <button class="branch8" :class="{ lit8: tab === 1 }" @click="tab = tab === 1 ? 0 : 1; submit()">
           <Icon name="bookmark" /><span class="sp">我的收藏</span>
         </button>
       </aside>
@@ -171,7 +171,7 @@ const catIndex = cat => { const i = TREE_ORDER.findIndex(t => t.name === cat); r
         <!-- tabs（原版 ltabs） -->
         <div class="ltabs">
           <button class="ltab" :class="{ active: tab === 0 }" @click="tab = 0; submit()">已发布 <small>{{ totalCat }}</small></button>
-          <button v-show="!HIDE" class="ltab" :class="{ active: tab === 1 }" @click="tab = 1; submit()">我的收藏</button>
+          <button class="ltab" :class="{ active: tab === 1 }" @click="tab = 1; submit()">我的收藏</button>
         </div>
 
         <!-- ① 业务领域 chips（原版 sector62 / domainRow62：业务线，非知识分类） -->
