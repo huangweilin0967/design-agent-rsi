@@ -8,6 +8,7 @@ import ScopeTag from '../components/ScopeTag.vue'
 import Pagination from '../components/Pagination.vue'
 import EmptyState from '../components/EmptyState.vue'
 import Icon from '../components/Icon.vue'
+import DirectoryTree from '../components/DirectoryTree.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -19,21 +20,8 @@ const error = ref('')
 const page = ref(1)
 const pageSize = 20
 
-/** 原版目录树固定顺序与图标（classes 数组顺序，不按字母） */
-const TREE_ORDER = [
-  { name: '用户研究与评测', icon: 'users' },
-  { name: '设计规范', icon: 'ruler' },
-  { name: '设计架构', icon: 'network' },
-  { name: '业务知识', icon: 'database' },
-  { name: '设计方法与实践', icon: 'git-branch' }
-]
-/** 分类树（/taxonomy 动态，按原版固定顺序排列）；展开态本地维护 */
+/** 分类数据：来自接口（目录树由 DirectoryTree 组件负责渲染与管理） */
 const cats = ref([])
-const orderedCats = computed(() => {
-  const byName = new Map(cats.value.map(c => [c.name, c]))
-  return TREE_ORDER.map(t => ({ ...(byName.get(t.name) || { name: t.name, count: 0, subcategories: [] }), icon: t.icon }))
-})
-const expanded = reactive({})
 const totalCat = computed(() => cats.value.reduce((s, c) => s + c.count, 0))
 
 /** tabs：0 已发布 / 1 我的收藏 */
@@ -59,7 +47,6 @@ const initFromQuery = () => {
   moreOpen.value = q0.more === '1'
   page.value = Number(q0.page) || 1
   tab.value = Number(q0.tab) || 0
-  if (f.category) expanded[f.category] = true
 }
 
 async function load() {
@@ -82,48 +69,15 @@ function syncAndLoad() {
 const submit = () => { if (page.value === 1) syncAndLoad(); else page.value = 1 }
 
 /** 目录树交互 */
-const pickAll = () => { f.category = ''; f.subcategory = ''; submit() }
-/** 业务领域 chip（原版 select62）：再点一次取消 */
-const pickDomain = d => { f.domain = f.domain === d ? '' : d; submit() }
-const toggle = name => { expanded[name] = !expanded[name] }
-const pickCat = name => {
-  f.category = f.category === name ? '' : name
-  f.subcategory = ''
-  expanded[name] = true
-  submit()
+const treeRef = ref(null)
+/** 目录树点击（组件 emit）：一级 → 清空二级筛选；二级 → 带二级筛选 */
+const onTreeSelect = ({ category, subcategory }) => {
+  f.category = category; f.subcategory = subcategory; page.value = 1; syncAndLoad()
 }
-const pickSub = (name, sub) => {
-  f.category = name; f.subcategory = sub; expanded[name] = true; submit()
-}
-/** 业务领域 chips（来自数据派生：scope.project_id / domain / level） */
-const domains = computed(() => {
-  const m = new Map()
-  for (const a of rows.value) {
-    const k = a.scope.project_id || a.scope.domain || a.scope.level
-    m.set(k, (m.get(k) || 0) + 1)
-  }
-  return [...m.entries()].map(([name, n]) => ({ name, n }))
-})
-
-/** 目录树/计数与列表同口径（否则数字和内容对不上） */
-async function loadTaxonomy() {
-  try {
-    const [t, fc] = await Promise.all([getTaxonomy(), getFacets()])
-    cats.value = t.categories
-    facets.value = fc
-  } catch {}
-}
-watch(page, syncAndLoad)
-onMounted(async () => {
-  initFromQuery()
-  await loadTaxonomy()
-  load()
-})
-
 const dateOf = iso => String(iso || '').slice(0, 10)
 const open = a => router.push(`/articles/${a.id}`)
 /** typeicon 配色分组（原版 group1~4）：按目录树顺序，其余归第 4 组 */
-const catIndex = cat => { const i = TREE_ORDER.findIndex(t => t.name === cat); return i >= 0 && i < 4 ? i + 1 : 4 }
+const catIndex = cat => { const i = cats.value.findIndex(c => c.name === cat); return i >= 0 && i < 4 ? i + 1 : 4 }
 </script>
 
 <template>
@@ -139,32 +93,7 @@ const catIndex = cat => { const i = TREE_ORDER.findIndex(t => t.name === cat); r
 
     <div class="grid8">
       <!-- 左：目录树（原版 directory8） -->
-      <aside class="directory8">
-        <div class="dirTitle8 space"><b>知识目录</b></div>
-        <button class="branch8" :class="{ lit8: !f.category }" @click="pickAll">
-          <Icon name="library" /><span class="sp">全部知识</span><small>{{ totalCat }}</small>
-        </button>
-        <div v-for="c in orderedCats" :key="c.name" class="group81">
-          <div class="branchHead81">
-            <button class="branch8" :class="{ lit8: f.category === c.name && !f.subcategory }" @click="pickCat(c.name)">
-              <Icon :name="c.icon" /><span class="sp">{{ c.name }}</span><small>{{ c.count }}</small>
-            </button>
-            <button class="fold" :aria-expanded="!!expanded[c.name]" :aria-label="`展开${c.name}`" @click="toggle(c.name)">
-              <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-            </button>
-          </div>
-          <template v-if="expanded[c.name]">
-            <button v-for="s in c.subcategories" :key="s.name" class="leaf8"
-              :class="{ lit8: f.subcategory === s.name }" @click="pickSub(c.name, s.name)">
-              {{ s.name }} <small>{{ s.count }}</small>
-            </button>
-          </template>
-        </div>
-        <hr>
-        <button class="branch8" :class="{ lit8: tab === 1 }" @click="tab = tab === 1 ? 0 : 1; submit()">
-          <Icon name="bookmark" /><span class="sp">我的收藏</span>
-        </button>
-      </aside>
+      <DirectoryTree ref="treeRef" :selected-category="f.category" :selected-sub="f.subcategory" @select="onTreeSelect" />
 
       <!-- 右：列表卡片（原版 lib8 / books） -->
       <section class="card lib8">

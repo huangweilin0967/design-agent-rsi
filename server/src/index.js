@@ -7,6 +7,7 @@ app.disable('x-powered-by')
 app.use(express.json({ limit: '20mb' }))
 
 app.use('/api/v1/articles', require('./routes/articles'))
+app.use('/api/v1/category', require('./routes/category'))   // 知识目录管理（须在 misc 之前）
 app.use('/api/v1/rules', require('./routes/rules'))
 app.use('/api/v1/changes', require('./routes/changes'))
 app.use('/api/v1/import', require('./routes/import'))

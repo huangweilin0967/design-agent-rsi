@@ -249,6 +249,24 @@ Body（二选一）：
 ### POST /api/v1/recall/rules/:id/revoke　body `{ revision?, by }`
 撤回：`status→候选`、`use→仅供查阅`。F24：撤权后立即停止召回。
 
+## 6.8 知识目录管理（专家模式，左侧目录树）
+
+目录是分类的**事实来源**，存于 `kb_category` / `kb_subcategory`，首次启动自动种子写入原版 5 个一级 + 30 个二级。
+`GET /api/v1/taxonomy` 已改为从这里读（没文章的分类也显示，count=0）。
+
+| 接口 | 说明 |
+|---|---|
+| `GET /api/v1/category` | 目录树（含每级文章数） |
+| `POST /api/v1/category` `{name}` | 新增一级（icon 固定 folder-open） |
+| `PATCH /api/v1/category/:id` `{name}` | 重命名一级 → **同步 `kb_article.category`** |
+| `DELETE /api/v1/category/:id` | 删除一级（有二级则 400「请先移除子目录」） |
+| `POST /api/v1/category/:id/sub` `{name}` | 新增二级 |
+| `PATCH /api/v1/category/sub/:subId` `{name}` | 重命名二级 → **同步 `kb_article.subcategory`** |
+| `DELETE /api/v1/category/sub/:subId` | 删除二级（有文章则 400「该分类仍有关联知识，无法删除」） |
+| `POST /api/v1/category/:kind/:id/move` `{dir:'up'\|'down'}` | 同级排序，kind = `cat` / `sub` |
+
+校验：名称非空、≤24 字、不含 `<>&"'`、全局唯一（二级在所有一级间唯一）。所有写操作返回 `{ ok, tree }`（最新目录）。
+
 ## 7. 错误格式
 
 `{ "error": { "code": "NOT_FOUND", "message": "…" } }`；HTTP 4xx/5xx。

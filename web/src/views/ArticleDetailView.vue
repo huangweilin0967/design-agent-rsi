@@ -2,9 +2,9 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import { getArticle, getArticleRules, listRelated } from '../api/articles'
-import { getTaxonomy } from '../api/misc'
 import StatusBadge from '../components/StatusBadge.vue'
 import Icon from '../components/Icon.vue'
+import DirectoryTree from '../components/DirectoryTree.vue'
 import Dialog from '../components/Dialog.vue'
 import EmptyState from '../components/EmptyState.vue'
 
@@ -18,15 +18,6 @@ const loading = ref(true)
 const version = computed(() => article.value?.scope.version || `r${article.value?.revision}`)
 
 // ---- 左侧目录：与知识库页同构（原版 directory8 / dir81）----
-/** 左侧目录树（原版 directory8）：固定顺序 + 图标；二级分类来自 /taxonomy */
-const TREE = [
-  { name: '用户研究与评测', icon: 'users' }, { name: '设计规范', icon: 'ruler' },
-  { name: '设计架构', icon: 'network' }, { name: '业务知识', icon: 'database' }, { name: '设计方法与实践', icon: 'git-branch' }
-]
-const cats = ref([])
-const subsOf = name => cats.value.find(c => c.name === name)?.subcategories || []
-/** 原版：只展开当前文章所属的一级分类，列出其全部二级分类，当前二级高亮；不列文章 */
-const openCat = ref('')
 
 // ---- 操作按钮（先做样式与交互，不调接口）----
 const dlg = ref('')           // cite | share | sample | feedback | revise
@@ -64,6 +55,8 @@ const sections = computed(() => {
   if (related.value.length) s.push({ id: 's-related', title: '关联知识' })
   return s
 })
+/** 目录树点击 → 回知识库并带筛选 */
+const onTreeSelect = ({ category, subcategory }) => router.push({ path: '/articles', query: { ...(category ? { category } : {}), ...(subcategory ? { subcategory } : {}) } })
 const jump = id => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 /** 本页目录滚动高亮（原版 .now8）：观察各模块，进入视口的那个标为当前 */
 /** 详情页顶部操作按钮行（引用知识/分享/场景验证/反馈/发起修订）：改 false 可隐藏 */
@@ -85,11 +78,9 @@ async function load() {
   const rev = route.query.revision ? Number(route.query.revision) : undefined
   try {
     article.value = await getArticle(props.id, rev)
-    openCat.value = article.value.category
     ;[rules.value, related.value] = await Promise.all([
       getArticleRules(props.id, article.value.revision),
       listRelated(article.value.id, 4),
-      getTaxonomy().then(t => { cats.value = t.categories }).catch(() => [])
     ])
   } catch (e) { error.value = e.message }
   finally { loading.value = false }
@@ -116,26 +107,7 @@ onBeforeUnmount(() => observer?.disconnect())
 
     <div v-else class="article8">
       <!-- 左：知识目录（原版 directory8 dir81） -->
-      <aside class="directory8 dir81">
-        <div class="dirTitle8 space"><b>知识目录</b></div>
-        <router-link to="/articles" class="branch8"><Icon name="library" /><span class="sp">全部知识</span></router-link>
-        <div v-for="c in TREE" :key="c.name" class="group81">
-          <div class="branchHead81">
-            <router-link class="branch8" :class="{ lit8: article?.category === c.name }"
-              :to="{ path: '/articles', query: { category: c.name } }" @click="openCat = c.name">
-              <Icon :name="c.icon" /><span class="sp">{{ c.name }}</span>
-            </router-link>
-            <button class="fold" :aria-expanded="openCat === c.name" :aria-label="`展开${c.name}`" @click="openCat = openCat === c.name ? '' : c.name">
-              <Icon name="chevron-right" :size="14" />
-            </button>
-          </div>
-          <template v-if="openCat === c.name">
-            <router-link v-for="s in subsOf(c.name)" :key="s.name"
-              :to="{ path: '/articles', query: { category: c.name, subcategory: s.name } }"
-              class="leaf8" :class="{ lit8: article?.category === c.name && article?.subcategory === s.name }">{{ s.name }}</router-link>
-          </template>
-        </div>
-      </aside>
+      <DirectoryTree :article-category="article?.category" :article-sub="article?.subcategory" @select="onTreeSelect" />
 
       <!-- 中：正文（原版 #reader8） -->
       <article id="reader8">

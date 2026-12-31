@@ -165,7 +165,33 @@ CREATE TABLE IF NOT EXISTS kb_import_log (
   COMMENT='JSONL 导入批次';
 
 -- ------------------------------------------------------------
--- 6. 迁移记录（启动时自动建表/补列用，版本可追溯）
+-- 6. 知识目录（分类树）：专家可编辑、持久化；首次启动由 categoryService 种子写入原版 5 个一级 + 全部二级
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS kb_category (
+  id           INT          NOT NULL AUTO_INCREMENT,
+  name         VARCHAR(64)  NOT NULL               COMMENT '一级分类名',
+  icon         VARCHAR(32)  NOT NULL DEFAULT 'folder-open',
+  rank         INT          NOT NULL DEFAULT 0      COMMENT '同级排序',
+  created_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_category_name (name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='知识目录 · 一级分类';
+
+CREATE TABLE IF NOT EXISTS kb_subcategory (
+  id           INT          NOT NULL AUTO_INCREMENT,
+  category_id  INT          NOT NULL               COMMENT '所属一级',
+  name         VARCHAR(64)  NOT NULL               COMMENT '二级分类名',
+  rank         INT          NOT NULL DEFAULT 0,
+  created_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_sub_name (name),
+  KEY idx_sub_cat (category_id, rank)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='知识目录 · 二级分类';
+
+-- ------------------------------------------------------------
+-- 7. 迁移记录（启动时自动建表/补列用，版本可追溯）
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS kb_schema_migrations (
   id           INT          NOT NULL AUTO_INCREMENT,
