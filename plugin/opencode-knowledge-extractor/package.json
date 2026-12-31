@@ -1,0 +1,34 @@
+{
+  "name": "opencode-knowledge-extractor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OpenCode v2 插件 + 子代理 knowledge_extractor：从本机 OpenCode v2 会话库中提取设计知识（设计知识提取与评审 V2.0）",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "files": [
+    "index.js",
+    "defs.mjs",
+    "plugin/agents",
+    "plugin/skills"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "install:opencode": "sh install.sh",
+    "test:cases:opencode": "node testcases/run-cases-opencode.mjs all",
+    "test:cases:opencode:golden": "node testcases/run-cases-opencode.mjs all --golden"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "peerDependencies": {
+    "@opencode/plugin": ">=2.6.0"
+  },
+  "peerDependenciesMeta": {
+    "@opencode/plugin": {
+      "optional": true
+    }
+  }
+}

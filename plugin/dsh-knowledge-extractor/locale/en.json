@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Knowledge extractor",
+    "description": "Design knowledge extractor subagent: collects local DeepSeek Harness sessions, extracts design knowledge per the 设计知识提取与评审 V2.0 spec, and merges it into a local knowledge base."
+  }
+}

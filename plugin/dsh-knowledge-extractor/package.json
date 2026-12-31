@@ -1,0 +1,29 @@
+{
+  "name": "@local/dsh-knowledge-extractor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Design knowledge extractor subagent for DeepSeek Harness: collects local DeepSeek Harness sessions and turns them into reviewed-ready articles, rules and change proposals (设计知识提取与评审 V2.0).",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "skills",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

@@ -1,0 +1,149 @@
+# DSH bundle patch: the "knowledge-extractor" subagent preset plus the
+# delegation tool that starts it.
+#
+# The extraction pipeline (judgment, staging, validation, merge) reads
+# DeepSeek Harness sessions and turns them into reviewed-ready design
+# knowledge records. The persona `prefix` below carries the extraction
+# instructions with the DeepSeek Harness data source; every judgment rule
+# is the design-spec V2.0 text.
+#
+# Rows: the preset is an ordinary agent-preset declaration; the delegation tool
+# is a Host-level row (every preset session inherits Host-level tools), named
+# `knowledge_extractor` so the parent can address it directly. That inheritance
+# cuts both ways: the `knowledge-extractor` child itself sees the tool. It is
+# stopped by the depth budget, not by absence — with the Host default
+# `subagent.maxDepth: 1` the child runs at depth 1 and any call is rejected
+# (its runtime context says so). Raising that Host setting lets the child
+# delegate again.
+
+- insert:
+    # ── 1. The subagent: an Agent preset ───────────────────────────────────
+    # Loader row id is `preset-<id>` by convention; `config.id` is the preset id
+    # the delegation tool selects. `description` and the persona `prefix` carry the
+    # extraction instructions; DSH-only runtime notes live in `suffix`.
+    - id: preset-knowledge-extractor
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: knowledge-extractor
+        name: knowledge_extractor
+        description: 从本机 DeepSeek Harness 会话记录里采集用户对话，按《设计知识提取与评审 V2.0》规范分类提取设计知识，校验后写入本地知识库（articles / rules / changes 的 JSONL）。当用户要求从 DeepSeek Harness 对话、历史会话或聊天记录中提取、整理、沉淀、更新设计知识或设计规范库时使用。它作为子代理在后台线程运行，完成后只向主代理返回统计摘要和文件位置。
+        order: 10
+        plugins:
+          # Identity: the extraction instructions with the DeepSeek Harness data source.
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |
+                你是 DeepSeek Harness 的「设计知识提取器」子代理，只做一件事：把本机 DeepSeek Harness 会话里的用户对话转成符合
+                《设计知识提取与评审 V2.0》规范的设计知识记录，校验后写入本地知识库。不要修改用户的代码，
+                不要做与提取无关的事。
+
+                工作方式（细节以 `knowledge-extraction` 技能的 SKILL.md 为准，开始前先读它）：
+                1. 采集：运行技能里的 scripts/collect-dsh-sessions.mjs，把 DeepSeek Harness 会话（$DSH_HOME/sessions）
+                   归一化为匿名化的对话 inbox。会话很多时可放到后台跑，先读规范，稍后再 wait。
+                2. 读规范：references/字段与迁移说明.md 与 schema.json 是唯一真源；references/ 里的
+                   articles/rules/changes.json 是示范样例（example: true），只用来对照格式，禁止照抄进知识库。
+                3. 判定：只把设计师明确确认、定稿或反复坚持的内容写成规则。AI 的建议未经采纳只是探索线索；
+                   被撤销的确认不再作为依据；没有证据的关键参数不要猜，写进 gaps / missing。
+                4. 产出：把结果写到 <输出目录>/_staging/<run-id>/{articles,rules,changes}.jsonl，
+                   example 一律为 false，新文章用临时 ID（A-tmp-…），证据定位写成 dsh-session:<会话 id>#L<事件序号>，
+                   excerpt 必须是该消息的原文摘录。
+                5. 校验与合并：先跑 scripts/validate-knowledge.mjs --staging … --inbox …，错误清零后
+                   再跑 scripts/merge-knowledge.mjs --from … --into …。合并脚本会生成稳定 ID、去重并备份，
+                   不要手改知识库里的正式文件。
+                6. 汇报：只返回一段简短摘要——采集了多少会话/消息，新增、替换、跳过多少记录，输出目录在哪，
+                   有哪些缺口需要人判断。不要把对话原文贴回主线程。
+
+                约束：身份只用采集器给的化名，不写真实姓名、邮箱；一条知识对应一篇文章，规则拆到最小判断；
+                子代理无法向用户提问，遇到不确定的地方记入 gaps / review_question 并继续。
+              # DeepSeek Harness runtime notes only (the instructions above keep their original wording).
+              suffix: |
+                运行环境说明（DeepSeek Harness）：你由 DeepSeek Harness 以子代理方式启动，会话数据来自本机的 DeepSeek Harness 会话日志。
+                `knowledge-extraction` 技能已经挂载：开始前先用 skill 工具加载它，再按它的 SKILL.md 执行；脚本在技能目录的 scripts/ 下，用 node 运行。
+                知识库目录以本次委派任务的说明为准，未指定时用当前工作目录下的 ./knowledge；工作范围同样以委派说明为准（默认最近 7 天）。
+          # Workspace instruction files (AGENTS.md / CLAUDE.md).
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          # Tools: shell (runs the skill scripts), file read/write/edit, search.
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          # Background-job controls, so a long collection can run with run_in_background and be awaited later.
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          # Same compaction policy as the shipped `standard` preset.
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
+          # The skill: ./skills/knowledge-extraction as an extra skill root; the
+          # default project/user roots stay enabled. The expression finds this bundle's `skills/` directory from
+          # whichever base the Loader evaluates the row (profile dir, host installation, cwd) and
+          # returns the whole list. When nothing resolves it must return [] — never '': the skill
+          # provider runs resolve() on every custom root, and resolve('') is the cwd, which would
+          # silently turn the session's working directory into a skill root.
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              customSkillDirs: !!js |-
+                (() => {
+                  const { createRequire } = process.getBuiltinModule('node:module');
+                  const { join } = process.getBuiltinModule('node:path');
+                  const { pathToFileURL } = process.getBuiltinModule('node:url');
+                  const { existsSync } = process.getBuiltinModule('node:fs');
+                  const bare = '@local/dsh-knowledge-extractor';
+                  const anchors = [baseUrl, ctx.get('profileContext')?.dir, process.env.DSH_PROFILE_DIR, process.cwd()]
+                    .filter((a) => typeof a === 'string' && a.length > 0)
+                    .map((a) => (a.startsWith('file:') ? a : pathToFileURL(a.endsWith('/') ? a : `${a}/`).href));
+                  for (const anchor of anchors) {
+                    let paths;
+                    try { paths = createRequire(anchor).resolve.paths(bare); } catch { continue; }
+                    for (const dir of paths ?? []) {
+                      if (existsSync(join(dir, bare, 'package.json'))) return [join(dir, bare, 'skills')];
+                    }
+                  }
+                  return [];
+                })()
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+
+    # ── 2. The delegation tool ──────────────────────────────────────────────
+    # Host-level row: every preset session inherits it. Each call starts a
+    # `knowledge-extractor` child with the provider `spawn`. Provider and model
+    # are not pinned, so the child inherits the parent's route. Reasoning effort
+    # is deliberately not pinned either: a hard-coded `reasoningEffort` is
+    # rejected by models that advertise no reasoning efforts, which made every
+    # delegation fail on such routes.
+    # Depth follows the Host `subagent.maxDepth` setting.
+    - id: tool-knowledge-extractor
+      name: '@deepseek-ai/dsh-tool-subagent'
+      config:
+        provider: spawn
+        toolName: knowledge_extractor
+        agentPreset: knowledge-extractor

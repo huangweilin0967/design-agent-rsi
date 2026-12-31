@@ -1,0 +1,43 @@
+{
+  "$comment": "分流门槛快照。by_subcategory 逐行取自《03-知识评审与演进》§4「常规送审的试点参数」（按文章 subcategory 取；仅用于自动发现可能值得推广的普通建议，不影响单项目留存与已授权使用，也不阻挡强制冲突、正式例外申请或明确提出的跨范围决策）。16–18 类（页面框架 / 指标口径 / 可用性评测）规范未配置门槛：不触发基于频次的自动送审，建议的 minimum 写 null。normal 是旧版单一门槛（由分流验收用例 F12、F13 反推，对应 01 基础设计规范一行），仅为兼容保留，新提取请按 by_subcategory 取值。改动后只影响之后提取的建议记录。",
+  "schema_version": "1.1",
+  "by_subcategory": {
+    "基础设计规范": { "designers": 3, "tasks": 5, "modules": 2 },
+    "图标与插画规范": { "designers": 2, "tasks": 3, "modules": 2 },
+    "组件规范": { "designers": 2, "tasks": 3, "modules": 2 },
+    "布局与适配规范": { "designers": 2, "tasks": 3, "modules": 2 },
+    "动效规范": { "designers": 2, "tasks": 3, "modules": 2 },
+    "内容设计规范": { "designers": 2, "tasks": 3, "modules": 2 },
+    "视觉表达规范": { "designers": 2, "tasks": 3, "modules": 2 },
+    "交互模式与行为": { "designers": 2, "tasks": 3, "modules": 1 },
+    "图表与数据可视化": { "designers": 2, "tasks": 3, "modules": 1 },
+    "拓扑规范": { "designers": 2, "tasks": 3, "modules": 1 },
+    "设计方法": { "designers": 2, "tasks": 3, "modules": 1 },
+    "AI 协作方法": { "designers": 2, "tasks": 3, "modules": 1 },
+    "设计还原": { "designers": 2, "tasks": 2, "modules": 1 },
+    "设计验证": { "designers": 2, "tasks": 2, "modules": 1 },
+    "问题与解决方案": { "designers": 2, "tasks": 2, "modules": 1 },
+    "页面框架": null,
+    "指标口径": null,
+    "可用性评测": null
+  },
+  "route_when_met": "常规专家队列",
+  "route_when_close": "继续观察",
+  "normal": {
+    "$comment": "旧版单一门槛，等于 01 基础设计规范一行；仅为兼容保留，新提取请按 by_subcategory 取值。",
+    "designers": 3,
+    "tasks": 5,
+    "modules": 2,
+    "evidence": "F12, F13"
+  },
+  "single_project_exception": {
+    "designers": 1,
+    "tasks": 1,
+    "modules": 1,
+    "requires": "项目授权的设计师确认，且已核对规则、无冲突",
+    "scope": "仅在项目内可用，不推广到其他项目",
+    "evidence": "F06"
+  },
+  "observation_window_days": 30,
+  "window_evidence": "F15：统计截止日 2026-12-24 时 11-24 排除、11-25 纳入（30 天窗口，起点不含）"
+}
